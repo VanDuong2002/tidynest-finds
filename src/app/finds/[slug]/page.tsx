@@ -151,6 +151,28 @@ export default async function ProductDetailPage({
           </div>
         </section>
       ) : null}
+
+      {/* Mobile Sticky Bottom Conversion Bar (90% of Shorts/Pinterest traffic is mobile) */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-rule)] bg-[var(--color-light)]/95 px-4 py-3 backdrop-blur-md md:hidden">
+        <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-semibold text-[var(--color-ink)]">
+              {product.title}
+            </p>
+            <p className="text-[11px] font-medium text-[#9A5B13]">
+              {product.ratingLabel || product.badge}
+            </p>
+          </div>
+          <AffiliateButton
+            href={product.affiliateUrl}
+            productSlug={product.slug}
+            productTitle={product.title}
+            sourcePage={`sticky-mobile:${product.slug}`}
+            size="sm"
+            className="shrink-0"
+          />
+        </div>
+      </div>
     </div>
   );
 }
