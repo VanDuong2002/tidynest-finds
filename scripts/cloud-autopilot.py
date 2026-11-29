@@ -545,6 +545,49 @@ def upload_to_youtube(mp4_path: Path, title: str, description: str) -> str | Non
     return video_id
 
 
+def try_post_youtube_comment(video_id: str, comment_text: str):
+    """Auto-post first comment with product link (requires youtube.force-ssl scope; skips cleanly otherwise)."""
+    if not (YT_CLIENT_ID and YT_CLIENT_SECRET and YT_REFRESH_TOKEN and video_id):
+        return
+    try:
+        token_data = urllib.parse.urlencode(
+            {
+                "client_id": YT_CLIENT_ID,
+                "client_secret": YT_CLIENT_SECRET,
+                "refresh_token": YT_REFRESH_TOKEN,
+                "grant_type": "refresh_token",
+            }
+        ).encode("utf-8")
+        req = urllib.request.Request("https://oauth2.googleapis.com/token", data=token_data, method="POST")
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            access_token = json.loads(resp.read().decode("utf-8"))["access_token"]
+
+        body = json.dumps(
+            {
+                "snippet": {
+                    "videoId": video_id,
+                    "topLevelComment": {
+                        "snippet": {"textOriginal": comment_text[:1000]}
+                    },
+                }
+            }
+        ).encode("utf-8")
+        c_req = urllib.request.Request(
+            "https://www.googleapis.com/youtube/v3/commentThreads?part=snippet",
+            data=body,
+            headers={
+                "Authorization": f"Bearer {access_token}",
+                "Content-Type": "application/json; charset=UTF-8",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(c_req, timeout=20) as c_resp:
+            if c_resp.status in (200, 201):
+                print(f"[youtube] Auto-posted first comment on {video_id}")
+    except Exception as exc:
+        print(f"[youtube] Skipped auto-comment (re-auth with youtube.force-ssl to enable): {exc}")
+
+
 def main():
     config = load_json(CONFIG_PATH, {})
     base_url = (config.get("baseUrl") or "https://tidynest-finds-515f.vercel.app").rstrip("/")
@@ -580,6 +623,11 @@ def main():
 
     video_id = upload_to_youtube(out_mp4, script["yt_title"], description)
     if video_id:
+        comment_text = (
+            f"Shop Find {code} ({product['title']}): {base_url}/finds/{product['slug']} "
+            f"| Or tap our channel bio link ({base_url}/links) and search {code}! (Amazon Associate)"
+        )
+        try_post_youtube_comment(video_id, comment_text)
         published_data.setdefault("published", []).append(
             {
                 "asin": asin,

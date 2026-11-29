@@ -14,7 +14,7 @@ if (!clientId || !clientSecret) {
 }
 
 const REDIRECT_URI = "http://localhost:4389/oauth2callback";
-const SCOPE = "https://www.googleapis.com/auth/youtube.upload";
+const SCOPE = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl";
 
 const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
 authUrl.searchParams.set("client_id", clientId);
