@@ -11,6 +11,7 @@ import {
   writeProducts,
 } from "@/lib/storage";
 import type { PriceBadge, Product, ProductCategory } from "@/lib/types";
+import { getNextVideoCode } from "@/lib/types";
 
 const VALID_CATEGORIES = new Set<ProductCategory>([
   "kitchen",
@@ -96,6 +97,7 @@ export async function POST(req: NextRequest) {
   const created: Product = {
     id: `prod-${crypto.randomBytes(4).toString("hex")}`,
     slug,
+    videoCode: getNextVideoCode(products),
     title,
     category,
     badge,

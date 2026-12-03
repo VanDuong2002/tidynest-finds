@@ -1,10 +1,8 @@
 name: TidyNest 24/7 Cloud Autopilot (US Peak Hours)
 
 on:
-  schedule:
-    # 3 US Eastern Peak Slots daily (runs even when your laptop is OFF!)
-    # 14:00 UTC = 9:00 AM EST | 18:00 UTC = 1:00 PM EST | 02:00 UTC = 9:00 PM EST
-    - cron: "0 2,14,18 * * *"
+  # Paused automated 3x/day studio-tts Shorts cron (1.8%–9.8% retention was hurting channel quality).
+  # Trigger manually via workflow_dispatch when ready to publish curated Shorts.
   workflow_dispatch:
 
 permissions:

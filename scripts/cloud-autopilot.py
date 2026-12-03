@@ -120,9 +120,18 @@ def pop_from_queue_if_any(products: list, config: dict) -> list:
         slug = f"{slug_base}-{suffix}"
         suffix += 1
 
+    max_code = 0
+    for idx_p, existing in enumerate(products):
+        vc = str(existing.get("videoCode") or "").strip()
+        m_vc = re.match(r"^#(\d+)$", vc)
+        num_vc = int(m_vc.group(1)) if m_vc else (idx_p + 1)
+        if num_vc > max_code:
+            max_code = num_vc
+
     created = {
         "id": f"prod-{os.urandom(4).hex()}",
         "slug": slug,
+        "videoCode": f"#{max_code + 1:02d}",
         "title": str(item["title"]).strip(),
         "category": item.get("category", "kitchen"),
         "badge": item.get("badge", "Best Seller"),
@@ -600,7 +609,7 @@ def main():
         print("[autopilot] All products already have YouTube Shorts published! Add new items to data/auto-queue.json.")
         return
 
-    code = f"#{item_num:02d}"
+    code = str(product.get("videoCode") or "").strip() or f"#{item_num:02d}"
     asin = extract_asin(product.get("affiliateUrl", ""))
     print(f"[autopilot] Selected product {code}: {product['title']} ({asin})")
 

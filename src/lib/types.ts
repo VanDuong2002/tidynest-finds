@@ -29,6 +29,7 @@ export interface StudioSecrets {
 export interface Product {
   id: string;
   slug: string;
+  videoCode?: string;
   title: string;
   category: ProductCategory;
   badge: PriceBadge;
@@ -104,6 +105,32 @@ export function getProductCommissionRate(
     return product.commissionRatePercent;
   }
   return AMAZON_CATEGORY_COMMISSION_RATES[product.category] ?? 3.0;
+}
+
+export function getProductVideoCode(
+  product: Pick<Product, "videoCode">,
+  fallbackIndex: number
+): string {
+  const existing = product.videoCode?.trim();
+  if (existing && /^#\d+$/.test(existing)) {
+    return existing;
+  }
+  return `#${String(fallbackIndex + 1).padStart(2, "0")}`;
+}
+
+export function getNextVideoCode(
+  products: Array<Pick<Product, "videoCode">>
+): string {
+  let maxNum = 0;
+  for (let i = 0; i < products.length; i += 1) {
+    const raw = products[i].videoCode?.trim();
+    const match = raw ? /^#(\d+)$/.exec(raw) : null;
+    const n = match ? Number(match[1]) : i + 1;
+    if (Number.isFinite(n) && n > maxNum) {
+      maxNum = n;
+    }
+  }
+  return `#${String(maxNum + 1).padStart(2, "0")}`;
 }
 
 export const PRICE_BADGES: PriceBadge[] = [

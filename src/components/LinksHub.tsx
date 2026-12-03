@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, Sparkles } from "lucide-react";
 import type { Product, ProductCategory, SiteConfig } from "@/lib/types";
-import { CATEGORY_LABELS } from "@/lib/types";
+import { CATEGORY_LABELS, getProductVideoCode } from "@/lib/types";
 import { AffiliateButton } from "./AffiliateButton";
 
 interface LinksHubProps {
@@ -20,7 +20,7 @@ export function LinksHub({ config, products }: LinksHubProps) {
     () =>
       products.map((product, i) => ({
         product,
-        code: `#${String(i + 1).padStart(2, "0")}`,
+        code: getProductVideoCode(product, i),
       })),
     [products]
   );
